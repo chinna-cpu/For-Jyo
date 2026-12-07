@@ -1,0 +1,427 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For You, Jyo ❤️</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top left, #ffe4e6 0%, #fff1f2 45%, #fce7f3 100%);
+      color: #4c0519;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .font-serif-display {
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    .font-script {
+      font-family: 'Dancing Script', cursive;
+    }
+
+    /* Ambient Floating Background Elements */
+    #ambient-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -40px;
+      opacity: 0;
+      animation: floatUp linear infinite;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(0deg) scale(0.85);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.45;
+      }
+      85% {
+        opacity: 0.45;
+      }
+      100% {
+        transform: translateY(-110vh) rotate(24deg) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    /* Main Glass Card Container */
+    .glass-card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 430px;
+      height: min(92dvh, 720px);
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 255, 255, 0.96);
+      border-radius: 2rem;
+      box-shadow: 0 24px 60px -12px rgba(190, 18, 60, 0.2), 0 8px 24px rgba(244, 63, 94, 0.12);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Slide Transitions */
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 2.75rem 1.35rem 1.5rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(32px) scale(0.98);
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.4s;
+      pointer-events: none;
+      overflow-y: auto;
+      z-index: 1;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+      z-index: 5;
+    }
+
+    /* Decorative Corner Ornaments */
+    .corner-ornament {
+      position: absolute;
+      pointer-events: none;
+      color: rgba(244, 63, 94, 0.28);
+      font-size: 1.1rem;
+      line-height: 1;
+      user-select: none;
+      z-index: 2;
+    }
+
+    /* Gentle Sticker Bounce */
+    @keyframes gentleBob {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+
+    .animate-bob {
+      animation: gentleBob 2.8s ease-in-out infinite;
+    }
+
+    /* Promise Cards */
+    .promise-item {
+      position: relative;
+      z-index: 20;
+      pointer-events: auto;
+      touch-action: manipulation;
+      cursor: pointer;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+    }
+
+    .promise-item.checked {
+      background: linear-gradient(135deg, #fff1f2, #ffe4e6);
+      border-color: #f43f5e;
+      box-shadow: 0 8px 20px -6px rgba(244, 63, 94, 0.24);
+      transform: translateY(-1.5px);
+    }
+
+    /* Interactive Buttons */
+    .nav-action-btn,
+    #yes-btn,
+    #no-btn,
+    #whatsapp-hug-btn,
+    #reset-btn {
+      position: relative;
+      z-index: 30;
+      pointer-events: auto;
+      touch-action: manipulation;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5">
+
+  <!-- Ambient Floating Hearts -->
+  <div id="ambient-hearts" aria-hidden="true"></div>
+
+  <!-- Main Locked Card -->
+  <main id="main-card" class="glass-card">
+    <!-- Heart Confetti Overlay -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Top Progress Indicator (Only UI Chrome) -->
+    <header class="absolute top-3.5 inset-x-0 z-20 flex items-center justify-center pointer-events-none">
+      <div id="progress-dots" class="flex items-center gap-1.5 bg-white/85 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-rose-100 shadow-xs">
+        <span class="dot h-1.5 w-5 rounded-full bg-rose-500 transition-all duration-300"></span>
+        <span class="dot h-1.5 w-1.5 rounded-full bg-rose-200 transition-all duration-300"></span>
+        <span class="dot h-1.5 w-1.5 rounded-full bg-rose-200 transition-all duration-300"></span>
+        <span class="dot h-1.5 w-1.5 rounded-full bg-rose-200 transition-all duration-300"></span>
+        <span class="dot h-1.5 w-1.5 rounded-full bg-rose-200 transition-all duration-300"></span>
+        <span class="dot h-1.5 w-1.5 rounded-full bg-rose-200 transition-all duration-300"></span>
+      </div>
+    </header>
+
+    <!-- Slides Wrapper -->
+    <div class="relative w-full h-full">
+
+      <!-- ==================== SLIDE 1: COVER ==================== -->
+      <section class="slide active" data-slide="0">
+        <span class="corner-ornament top-4 left-4">❦ ✧</span>
+        <span class="corner-ornament top-4 right-4">✧ ❦</span>
+        <span class="corner-ornament bottom-4 left-4">❀ ✦</span>
+        <span class="corner-ornament bottom-4 right-4">✦ ❀</span>
+
+        <!-- Cute Teddy Holding "For Jyo" Heart -->
+        <div class="animate-bob mb-2" aria-hidden="true">
+          <svg width="142" height="132" viewBox="0 0 160 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="80" cy="78" r="62" fill="#ffe4e6" opacity="0.75" />
+            <!-- Ears -->
+            <circle cx="48" cy="40" r="16" fill="#c68642" stroke="#8d5524" stroke-width="2" />
+            <circle cx="48" cy="40" r="8" fill="#f4a261" />
+            <circle cx="112" cy="40" r="16" fill="#c68642" stroke="#8d5524" stroke-width="2" />
+            <circle cx="112" cy="40" r="8" fill="#f4a261" />
+            <!-- Body -->
+            <ellipse cx="80" cy="112" rx="34" ry="28" fill="#c68642" stroke="#8d5524" stroke-width="2" />
+            <!-- Head -->
+            <ellipse cx="80" cy="64" rx="38" ry="32" fill="#d49553" stroke="#8d5524" stroke-width="2" />
+            <!-- Muzzle -->
+            <ellipse cx="80" cy="72" rx="16" ry="12" fill="#fce8d5" />
+            <!-- Eyes -->
+            <circle cx="66" cy="58" r="4.5" fill="#2b1810" />
+            <circle cx="64.5" cy="56.5" r="1.6" fill="#ffffff" />
+            <circle cx="94" cy="58" r="4.5" fill="#2b1810" />
+            <circle cx="92.5" cy="56.5" r="1.6" fill="#ffffff" />
+            <!-- Blush -->
+            <ellipse cx="56" cy="67" rx="5.5" ry="3" fill="#fb7185" opacity="0.55" />
+            <ellipse cx="104" cy="67" rx="5.5" ry="3" fill="#fb7185" opacity="0.55" />
+            <!-- Nose & Smile -->
+            <ellipse cx="80" cy="67" rx="4.5" ry="3" fill="#4a2511" />
+            <path d="M74 75 Q80 80 86 75" stroke="#4a2511" stroke-width="2" stroke-linecap="round" />
+            <!-- Pink Heart Held in Paws -->
+            <path d="M80 128 C80 128 50 109 50 93 C50 84 57 78 65 78 C71 78 76 81.5 80 86.5 C84 81.5 89 78 95 78 C103 78 110 84 110 93 C110 109 80 128 80 128 Z" fill="#f43f5e" stroke="#ffffff" stroke-width="2" />
+            <text x="80" y="102" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">For Jyo</text>
+            <!-- Paws -->
+            <circle cx="52" cy="102" r="9" fill="#d49553" stroke="#8d5524" stroke-width="2" />
+            <circle cx="108" cy="102" r="9" fill="#d49553" stroke="#8d5524" stroke-width="2" />
+          </svg>
+        </div>
+
+        <div class="inline-flex items-center gap-1.5 bg-rose-100/90 border border-rose-200 text-rose-800 text-xs font-semibold px-3.5 py-1 rounded-full mb-2">
+          <span>Me waiting for your smile 🥺👉👈</span>
+        </div>
+
+        <h1 class="font-serif-display text-3xl sm:text-4xl font-bold text-center text-rose-950 leading-tight mb-2">
+          Hey Jyo, Can We Talk For A Minute?
+        </h1>
+
+        <div class="text-rose-300 text-xs tracking-widest mb-2.5 select-none">❦ ────────── ❦</div>
+
+        <div class="w-full max-w-sm bg-gradient-to-br from-rose-50/95 via-white to-pink-50/95 border border-rose-200/80 rounded-2xl p-3.5 text-center shadow-xs mb-4">
+          <p class="text-xs sm:text-sm text-rose-900/95 leading-relaxed">
+            "Manam godava padinappati nundi mind assalu prashanthamga ledhu Jyo. Nuvvu kopamga unte naa roju complete avvadhu... ఒక్కసారి naa mata vinu please 💌"
+          </p>
+        </div>
+
+        <button type="button" data-next-slide="1"
+          class="nav-action-btn w-full max-w-xs bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-semibold px-7 py-3.5 rounded-full shadow-lg shadow-rose-500/30 active:scale-95 transition-all duration-200 text-sm sm:text-base">
+          Read my heart, Jyo 💌
+        </button>
+      </section>
+
+      <!-- ==================== SLIDE 2: SINCERE APOLOGY ==================== -->
+      <section class="slide" data-slide="1">
+        <span class="corner-ornament top-4 left-4">❦ ✧</span>
+        <span class="corner-ornament top-4 right-4">✧ ❦</span>
+        <span class="corner-ornament bottom-4 left-4">❀ ✦</span>
+        <span class="corner-ornament bottom-4 right-4">✦ ❀</span>
+
+        <!-- Teary-Eyed Teddy Holding "SORRY JYO" Sign -->
+        <div class="animate-bob mb-2" aria-hidden="true">
+          <svg width="144" height="130" viewBox="0 0 165 148" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="82" cy="74" r="60" fill="#ffe4e6" opacity="0.7" />
+            <!-- Ears -->
+            <circle cx="52" cy="36" r="14" fill="#c68642" stroke="#8d5524" stroke-width="2" />
+            <circle cx="52" cy="36" r="7" fill="#f4a261" />
+            <circle cx="112" cy="36" r="14" fill="#c68642" stroke="#8d5524" stroke-width="2" />
+            <circle cx="112" cy="36" r="7" fill="#f4a261" />
+            <!-- Head -->
+            <ellipse cx="82" cy="58" rx="34" ry="28" fill="#d49553" stroke="#8d5524" stroke-width="2" />
+            <!-- Sad Eyebrows -->
+            <path d="M62 47 Q68 43 73 48" stroke="#4a2511" stroke-width="2" stroke-linecap="round" />
+            <path d="M102 47 Q96 43 91 48" stroke="#4a2511" stroke-width="2" stroke-linecap="round" />
+            <!-- Teary Eyes -->
+            <circle cx="69" cy="55" r="4.2" fill="#2b1810" />
+            <circle cx="67.5" cy="53.5" r="1.5" fill="#ffffff" />
+            <circle cx="95" cy="55" r="4.2" fill="#2b1810" />
+            <circle cx="93.5" cy="53.5" r="1.5" fill="#ffffff" />
+            <!-- Tears -->
+            <path d="M64 61 C62 65 62 68 64 68 C66 68 66 65 64 61 Z" fill="#38bdf8" />
+            <path d="M100 61 C98 65 98 68 100 68 C102 68 102 65 100 61 Z" fill="#38bdf8" />
+            <!-- Muzzle -->
+            <ellipse cx="82" cy="66" rx="14" ry="10" fill="#fce8d5" />
+            <ellipse cx="82" cy="62" rx="4" ry="2.6" fill="#4a2511" />
+            <path d="M77 71 Q82 67 87 71" stroke="#4a2511" stroke-width="1.8" stroke-linecap="round" />
+            <!-- Placard -->
+            <rect x="34" y="86" width="96" height="44" rx="12" fill="#ffffff" stroke="#f43f5e" stroke-width="2.2" />
+            <text x="82" y="105" text-anchor="middle" fill="#be123c" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800">SORRY JYO 🥺</text>
+            <text x="82" y="121" text-anchor="middle" fill="#e11d48" font-family="Plus Jakarta Sans, sans-serif" font-size="11">💔 ➡️ ❤️</text>
+            <!-- Paws -->
+            <circle cx="36" cy="108" r="8" fill="#d49553" stroke="#8d5524" stroke-width="2" />
+            <circle cx="128" cy="108" r="8" fill="#d49553" stroke="#8d5524" stroke-width="2" />
+          </svg>
+        </div>
+
+        <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-center text-rose-950 leading-tight mb-2">
+          Nenu Matladina Vidhanam Thappu Jyo
+        </h2>
+
+        <div class="w-full max-w-sm bg-gradient-to-br from-rose-50/95 via-white to-pink-50/95 border border-rose-200/80 rounded-2xl p-3.5 text-center space-y-2 shadow-xs mb-4">
+          <p class="text-xs sm:text-sm text-rose-900/95 leading-relaxed">
+            "A moment lo kopamlo konchem gattiga matladanu, kani ninnu hurt cheyalani naaku eppudu undadhu. Nuvvu badhapadithe aa godava gelichina naaku em labham ledhu."
+          </p>
+          <p class="font-script text-lg sm:text-xl text-rose-700">
+            "Argument kante nee peace naaku chala mukhyam Jyo ❤️"
+          </p>
+        </div>
+
+        <button type="button" data-next-slide="2"
+          class="nav-action-btn w-full max-w-xs bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-semibold px-7 py-3.5 rounded-full shadow-lg shadow-rose-500/30 active:scale-95 transition-all duration-200 text-sm sm:text-base">
+          I'm truly sorry, Jyo 💔
+        </button>
+      </section>
+
+      <!-- ==================== SLIDE 3: US & MEMORIES ==================== -->
+      <section class="slide" data-slide="2">
+        <span class="corner-ornament top-4 left-4">❦ ✧</span>
+        <span class="corner-ornament top-4 right-4">✧ ❦</span>
+        <span class="corner-ornament bottom-4 left-4">❀ ✦</span>
+        <span class="corner-ornament bottom-4 right-4">✦ ❀</span>
+
+        <!-- Polaroid Card with Two Cute Bears Together -->
+        <div class="relative bg-white p-3 pb-4 rounded-2xl border border-rose-200/90 shadow-md shadow-rose-500/10 mb-3 max-w-[270px] w-full">
+          <!-- Washi Tape Corners -->
+          <span class="absolute -top-2 left-4 w-10 h-3.5 bg-rose-200/80 -rotate-12 rounded-xs"></span>
+          <span class="absolute -top-2 right-4 w-10 h-3.5 bg-pink-200/80 rotate-12 rounded-xs"></span>
+
+          <div class="bg-gradient-to-b from-rose-50 to-pink-100/70 rounded-xl py-2.5 flex flex-col items-center justify-center">
+            <svg width="160" height="106" viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Fairy Light Wire -->
+              <path d="M12 16 Q90 30 168 16" stroke="#fda4af" stroke-width="1.5" />
+              <circle cx="38" cy="20" r="3" fill="#fbbf24" />
+              <circle cx="72" cy="23" r="3" fill="#fb7185" />
+              <circle cx="108" cy="23" r="3" fill="#fbbf24" />
+              <circle cx="142" cy="20" r="3" fill="#fb7185" />
+              <!-- Left Bear -->
+              <circle cx="52" cy="46" r="10" fill="#b87738" />
+              <circle cx="78" cy="46" r="10" fill="#b87738" />
+              <ellipse cx="65" cy="64" rx="23" ry="20" fill="#c68642" stroke="#8d5524" stroke-width="1.6" />
+              <ellipse cx="65" cy="96" rx="21" ry="18" fill="#c68642" stroke="#8d5524" stroke-width="1.6" />
+              <circle cx="58" cy="60" r="3" fill="#2b1810" />
+              <circle cx="72" cy="60" r="3" fill="#2b1810" />
+              <ellipse cx="65" cy="68" rx="9" ry="7" fill="#fce8d5" />
+              <path d="M61 70 Q65 74 69 70" stroke="#4a2511" stroke-width="1.5" stroke-linecap="round" />
+              <!-- Right Bear -->
+              <circle cx="102" cy="48" r="9.5" fill="#e6b07e" />
+              <circle cx="128" cy="48" r="9.5" fill="#e6b07e" />
+              <ellipse cx="115" cy="65" rx="22" ry="19" fill="#f0c194" stroke="#b0753a" stroke-width="1.6" />
+              <ellipse cx="115" cy="96" rx="20" ry="18" fill="#f0c194" stroke="#b0753a" stroke-width="1.6" />
+              <circle cx="108" cy="61" r="3" fill="#2b1810" />
+              <circle cx="122" cy="61" r="3" fill="#2b1810" />
+              <ellipse cx="115" cy="69" rx="9" ry="7" fill="#fff5eb" />
+              <path d="M111 71 Q115 75 119 71" stroke="#4a2511" stroke-width="1.5" stroke-linecap="round" />
+              <!-- Pink Bow on Right Bear -->
+              <path d="M126 42 L133 38 L131 46 Z" fill="#f43f5e" />
+              <path d="M126 42 L122 36 L120 44 Z" fill="#f43f5e" />
+              <!-- Heart Above Them -->
+              <path d="M90 46 C90 46 80 39 80 33.5 C80 30.5 82.5 28.5 85.2 28.5 C87 28.5 88.8 29.8 90 31.5 C91.2 29.8 93 28.5 94.8 28.5 C97.5 28.5 100 30.5 100 33.5 C100 39 90 46 90 46 Z" fill="#e11d48" />
+            </svg>
+            <span class="text-[11px] font-semibold text-rose-700 mt-1">You &amp; Me — Always On The Same Team 🤝❤️</span>
+          </div>
+        </div>
+
+        <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-center text-rose-950 leading-tight mb-2">
+          Nuvvu Naa Comfort Zone Jyo
+        </h2>
+
+        <div class="w-full max-w-sm bg-gradient-to-br from-rose-50/95 via-white to-pink-50/95 border border-rose-200/80 rounded-2xl p-3 text-center shadow-xs mb-4">
+          <p class="text-xs sm:text-sm text-rose-900/95 leading-relaxed">
+            "Manam kalisi navvukunna rojulu, chinna chinna vishayalu share chesukunna moments naaku chala special. Chinnapati godavala valla aa bonding ni dull chesukodam naaku istam ledhu ✨"
+          </p>
+        </div>
+
+        <button type="button" data-next-slide="3"
+          class="nav-action-btn w-full max-w-xs bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-semibold px-7 py-3.5 rounded-full shadow-lg shadow-rose-500/30 active:scale-95 transition-all duration-200 text-sm sm:text-base">
+          You mean everything to me ✨
+        </button>
+      </section>
+
+      <!-- ==================== SLIDE 4: PRESENT OVER FUTURE ==================== -->
+      <section class="slide" data-slide="3">
+        <span class="corner-ornament top-4 left-4">❦ ✧</span>
+        <span class="corner-ornament top-4 right-4">✧ ❦</span>
+        <span class="corner-ornament bottom-4 left-4">❀ ✦</span>
+        <span class="corner-ornament bottom-4 right-4">✦ ❀</span>
+
+        <div class="animate-bob inline-flex items-center gap-1.5 bg-gradient-to-r from-rose-100 to-amber-100 border border-rose-200/90 text-rose-800 text-xs font-semibold px-3.5 py-1 rounded-full shadow-xs mb-2">
+          <span>⏳ Live This Moment With Me</span>
+          <span>✨❤️</span>
+        </div>
+
+        <!-- Infinity Love & Sparkles Motif -->
+        <div class="my-1" aria-hidden="true">
+          <svg width="120" height="58" viewBox="0 0 140 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="infGrad" x1="10" y1="34" x2="130" y2="34" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f43f5e" />
+                <stop offset="50%" stop-color="#ec4899" />
+                <stop offset="100%" stop-color="#f59e0b" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="70" cy="34" rx="58" ry="24" fill="#ffe4e6" opacity="0.55" />
+            <path d="M42 20C27 20 18 28 18 36C18 44 27 52 42 52C56 52 64 36 70 36C76 36 84 52 98 52C113 52 122 44 122 36C122 28 113 20 98 20C8
